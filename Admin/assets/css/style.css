@@ -216,10 +216,10 @@ a.dash-page:hover { background: #eef3f7; }
 .status-pill { padding: 6px; border: 1px solid transparent; border-radius: 7px; text-align: center; }
 .status-pill--paid { border-color: #7da284; background: #a6c4a9; }
 .status-pill--dp { border-color: #f0e65c; background: #fff98e; }
-.status-pill--confirm {border-color: #5b4bd1; background-color: #9e94ea;}
+.status-pill--confirm {border-color: #55beff; background-color: #c0e7ff;}
 .status-pill--process {border-color: #ffd000; background-color: #fff872;}
-.status-pill--send {border-color: #ed5700; background-color: #fcbf5d;}
-.status-pill--done {border-color: #039a67; background-color: #84f6a8;}
+.status-pill--send {border-color: #ffbd96; background-color: #ffe3b7;}
+.status-pill--done {border-color: #2ccb96; background-color: #84f6a8;}
 .order-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 .process-status { font-size: 12px; color: var(--muted); }
 .prototype-note { margin: 10px 0 0; color: #526b81; font-size: 12px; }
@@ -278,7 +278,6 @@ a.dash-page:hover { background: #eef3f7; }
 .menu-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .menu-form input, .menu-form select, .menu-form textarea { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #ccd4dc; border-radius: 7px; background: #f9fbfd; color: var(--text); }
 .menu-form textarea { resize: vertical; }
-.menu-form-details { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .menu-form small { color: var(--muted); font-weight: 400; }
 .menu-form-actions { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
 .button { text-decoration: none; }
