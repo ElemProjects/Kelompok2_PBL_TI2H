@@ -19,7 +19,7 @@ function psnKode(int $idPesanan): string
 
 function psnDaftarStatusPesanan(): array
 {
-    return ['Belum Dikonfirmasi', 'Dikonfirmasi', 'Diproses', 'Dikirim', 'Selesai'];
+    return ['Dikonfirmasi', 'Diproses', 'Dikirim', 'Selesai'];
 }
 
 function psnDaftarStatusBayar(): array

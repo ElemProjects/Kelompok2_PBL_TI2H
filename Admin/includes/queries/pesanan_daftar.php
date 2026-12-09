@@ -5,7 +5,7 @@ function psnDaftar(PDO $pdo, string $q = '', string $status = '', bool $belumSel
                    tanggal_dipesan, tanggal_pengiriman,
                    status_pesanan, status_pembayaran, total_harga, ringkasan_menu
             FROM v_daftar_pesanan
-            WHERE 1 = 1";
+            WHERE status_pesanan <> 'Belum Dikonfirmasi'";
     $params = [];
 
     if ($q !== '') {
@@ -46,6 +46,16 @@ function psnDaftar(PDO $pdo, string $q = '', string $status = '', bool $belumSel
 
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function psnDaftarKeranjang(PDO $pdo): array
+{
+    $stmt = $pdo->query("SELECT id_pesanan, nama_pembeli, no_hp, tanggal_pengiriman,
+                                total_harga, ringkasan_menu
+                         FROM v_daftar_pesanan
+                         WHERE status_pesanan = 'Belum Dikonfirmasi'
+                         ORDER BY created_at DESC, id_pesanan DESC");
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
