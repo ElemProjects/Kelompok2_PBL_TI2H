@@ -223,7 +223,7 @@ a.dash-page:hover { background: #eef3f7; }
 .order-buttons { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 .process-status { font-size: 12px; color: var(--muted); }
 .prototype-note { margin: 10px 0 0; color: #526b81; font-size: 12px; }
-.site-footer { display: flex; justify-content: space-between; gap: 12px; padding: 0 5% 18px; color: #78899a; font-size: 12px; }
+.site-footer { display: flex; justify-content: center; text-align: center; gap: 12px; padding: 0 5% 18px; color: #78899a; font-size: 12px; }
 
 /* Tampilan katalog menu */
 .catalog-toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }

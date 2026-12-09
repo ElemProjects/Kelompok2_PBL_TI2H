@@ -20,7 +20,7 @@ require_once __DIR__ . '/includes/queries/pesanan.php';   // pbMenuByIds()
 require_once __DIR__ . '/includes/pesanan_helper.php';     // pbE(), pbRupiah(), pbGambarMenu(), pbTanggalMinimal()
 
 // Nomor WhatsApp admin, format internasional tanpa tanda + (ganti dengan nomor asli)
-$nomorWA = '6281227029499';
+$nomorWA = '6289639178884';
 
 if (!isset($_SESSION['keranjang']) || !is_array($_SESSION['keranjang'])) {
     $_SESSION['keranjang'] = [];

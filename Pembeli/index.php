@@ -88,7 +88,8 @@ include 'includes/header.php';
   1. Pilih menu yang kamu mau (minimal 15 box per menu).<br>
   2. Masuk atau daftar dengan nomor HP.<br>
   3. Buka Keranjang, isi tanggal, jam, dan alamat (pesan minimal H-3).<br>
-  4. Klik tombol WhatsApp untuk mengirim pesanan, lalu pantau statusnya di Cek Pesanan.
+  4. Klik tombol WhatsApp untuk mengirim pesanan, lalu pantau statusnya di Cek Pesanan.<br>
+  5. Bila ada perubahan pada pesanan atau kendala lain, bisa hubungi admin 089639178884
 </p>
     
   </div>

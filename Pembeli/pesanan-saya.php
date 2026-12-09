@@ -149,8 +149,10 @@ include 'includes/header.php';
 
                     </div>
                     <div class="d-grid gap-2 mt-3 tidak-dicetak">
-                        <button class="btn bg-red text-white font-18 btn-cetak-nota" type="button">Cetak Nota</button>
-                        <small class="text-muted text-center">Pesanan yang sudah dikonfirmasi tidak bisa diubah atau dibatalkan dari sini. Hubungi admin bila perlu perubahan.</small>
+                        <button class="btn bg-red text-white font-17 btn-cetak-nota" type="button">Cetak Nota</button>
+                        <small class="text-muted text-center" style="font-size: 12px;">
+  Pesanan yang sudah dikonfirmasi tidak bisa diubah atau dibatalkan dari sini. Bila perlu perubahan hubungi Admin: 089639178884
+</small>
                     </div>
                 </div>
 

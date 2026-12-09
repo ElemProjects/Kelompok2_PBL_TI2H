@@ -132,11 +132,11 @@ require __DIR__ . '/includes/header.php';
             <?php endforeach; ?>
         </select>
 
-        <input type="number" name="id" min="1" placeholder="ID data" aria-label="ID data"
+        <!-- <input type="number" name="id" min="1" placeholder="ID data" aria-label="ID data"
                value="<?= $idData !== null ? (int) $idData : '' ?>"
                <?= $tabel === '' ? 'disabled title="Pilih jenis data dulu"' : '' ?>>
 
-        <button class="button button-primary" type="submit">Cari</button>
+        <button class="button button-primary" type="submit">Cari</button> -->
     </form>
 </section>
 
