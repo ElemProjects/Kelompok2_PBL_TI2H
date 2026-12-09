@@ -278,6 +278,7 @@ a.dash-page:hover { background: #eef3f7; }
 .menu-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
 .menu-form input, .menu-form select, .menu-form textarea { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #ccd4dc; border-radius: 7px; background: #f9fbfd; color: var(--text); }
 .menu-form textarea { resize: vertical; }
+.menu-form-details { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .menu-form small { color: var(--muted); font-weight: 400; }
 .menu-form-actions { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 4px; }
 .button { text-decoration: none; }
@@ -435,6 +436,9 @@ a.dash-page:hover { background: #eef3f7; }
 .select-with-action { display: flex; gap: 8px; align-items: stretch; }
 .select-with-action select { flex: 1; }
 .select-with-action .button { white-space: nowrap; }
+.kategori-controls { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.kategori-controls .select-with-action { min-width: 0; flex-wrap: wrap; }
+.kategori-controls .select-with-action input, .kategori-controls .select-with-action select { flex: 1 1 120px; width: 0; }
 
 /* overlay */
 .modal-overlay {
@@ -735,3 +739,13 @@ a.dash-page:hover { background: #eef3f7; }
 .dash-table .kolom-ringkasan { max-width: 380px; font-size: 12px; text-align: left; overflow-wrap: anywhere; }
 .catalog-search input[name="id"] { width: 110px; flex: none; }
 .dash-footer-aksi { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+
+
+.simple-select {
+    width: 250px;         /* Set a fixed width (or use 100% for full width) */
+    height: 40px;         /* Control the vertical height */
+    padding: 8px 12px;    /* Add inner spacing so text doesn't touch the borders */
+    font-size: 16px;      /* Adjust the text size inside the box */
+    box-sizing: border-box; /* Ensures padding doesn't add to your total width/height */
+    align-items: baseline;
+}

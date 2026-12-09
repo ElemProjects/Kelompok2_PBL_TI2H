@@ -31,6 +31,7 @@ $nama = trim($_POST['nama_menu'] ?? ($menu['nama_menu'] ?? ''));
 $deskripsi = trim($_POST['deskripsi'] ?? ($menu['deskripsi'] ?? ''));
 $harga = trim($_POST['harga_menu'] ?? (string) ($menu['harga_menu'] ?? ''));
 $idKategoriForm = (int) ($_POST['id_kategori'] ?? $idKategori);
+$namaKategoriForm = trim($_POST['nama_kategori'] ?? '');
 $gambarAwalDb = (string) ($menu['gambar_url'] ?? '');
 
 // Gambar hanya bisa diganti lewat upload. Kalau tidak ada file dipilih, gambar sekarang dipertahankan apa adanya.
@@ -42,6 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '' && $menu) {
         $error = 'Ukuran gambar terlalu besar. Maksimal 2 MB.';
     } elseif ($nama === '' || !is_numeric($harga) || (float) $harga <= 0) {
         $error = 'Isi nama dan harga yang valid terlebih dahulu.';
+    } elseif ($namaKategoriForm !== '') {
+        $error = 'Pilih kategori dari daftar atau tambahkan kategori baru.';
     } elseif ($idKategoriForm !== 0 && !in_array($idKategoriForm, array_map('intval', array_column($kategoriList, 'id_kategori')), true)) {
         $error = 'Kategori tidak valid.';
     } else {
@@ -113,27 +116,35 @@ require __DIR__ . '/includes/header.php';
             <label><span>Harga (Rp) <span style="color: #b42318" aria-hidden="true">*</span></span>
                 <input type="number" name="harga_menu" min="1000" step="1000" value="<?= htmlspecialchars($harga) ?>" required>
             </label>
-            <label>Deskripsi
-                <textarea name="deskripsi" maxlength="255" rows="3"><?= htmlspecialchars($deskripsi) ?></textarea>
-            </label>
-            <label>Kategori <span class="optional-label">(opsional)</span>
+            <div class="menu-form-details">
+                <label>Deskripsi
+                    <textarea name="deskripsi" maxlength="255" rows="3"><?= htmlspecialchars($deskripsi) ?></textarea>
+                </label>
+                <label>Gambar menu
+                    <input type="file" name="gambar_upload" id="gambar-upload" accept="image/jpeg,image/png,image/webp">
+                    <small>Pilih file untuk mengganti gambar (JPG, PNG, atau WebP, maksimal 2 MB). Kosongkan kalau gambar tidak diganti.</small>
+                    <img id="gambar-preview" src="<?= htmlspecialchars(gambarMenuLokal($menu['gambar_url'] ?? null, $menu['nama_menu'])) ?>" alt="Gambar menu saat ini"
+                         style="max-width:220px; max-height:160px; margin-top:6px; border-radius:8px; object-fit:cover;">
+                </label>
+            </div>
+            <div class="kategori-controls">
+                <label for="kategori-select">Kategori <span class="optional-label">(opsional)</span></label>
                 <div class="select-with-action">
-                    <select name="id_kategori" id="kategori-select" <?= empty($kategoriList) ? 'disabled' : '' ?>>
+                    <select name="id_kategori" id="kategori-select">
                         <option value="">Tanpa kategori</option>
                         <?php foreach ($kategoriList as $kategori): ?>
                             <option value="<?= (int) $kategori['id_kategori'] ?>" <?= $idKategoriForm === (int) $kategori['id_kategori'] ? 'selected' : '' ?>><?= htmlspecialchars($kategori['nama_kategori']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <button type="button" class="button button-delete" id="btn-hapus-kategori"
-                            title="Hapus kategori ini secara permanen" aria-label="Hapus kategori yang dipilih" hidden>✕</button>
+                    <button type="button" class="button button-delete" id="btn-hapus-kategori" title="Hapus kategori ini secara permanen" aria-label="Hapus kategori yang dipilih" hidden>✕</button>
                 </div>
-            </label>
-            <label>Gambar menu
-                <input type="file" name="gambar_upload" id="gambar-upload" accept="image/jpeg,image/png,image/webp">
-                <small>Pilih file untuk mengganti gambar (JPG, PNG, atau WebP, maksimal 2 MB). Kosongkan kalau gambar tidak diganti.</small>
-                <img id="gambar-preview" src="<?= htmlspecialchars(gambarMenuLokal($menu['gambar_url'] ?? null, $menu['nama_menu'])) ?>" alt="Gambar menu saat ini"
-                     style="max-width:220px; max-height:160px; margin-top:6px; border-radius:8px; object-fit:cover;">
-            </label>
+                <label for="input-kategori">Tambah kategori</label>
+                <div class="select-with-action">
+                    <input type="text" name="nama_kategori" id="input-kategori" maxlength="50" autocomplete="off" placeholder="Nama kategori baru" value="<?= htmlspecialchars($namaKategoriForm) ?>">
+                    <button type="button" class="button button-neutral" id="btn-simpan-kategori">+ Kategori</button>
+                </div>
+                <span class="modal-error" id="error-kategori" role="alert" hidden></span>
+            </div>
             <div class="menu-form-actions">
                 <button class="button button-primary" type="submit">Simpan Perubahan</button>
                 <a class="button button-neutral" href="katalog.php" onclick="return confirm('Batal mengedit menu? Perubahan yang belum disimpan akan hilang.');">Batal</a>
@@ -144,6 +155,81 @@ require __DIR__ . '/includes/header.php';
         <a class="button button-neutral" href="katalog.php">Kembali ke Katalog</a>
     <?php endif; ?>
 </section>
+<script>
+// Pilih atau tambah kategori tanpa menghilangkan isian menu.
+(function () {
+    var input = document.getElementById('input-kategori');
+    var select = document.getElementById('kategori-select');
+    var errorBox = document.getElementById('error-kategori');
+    var tambah = document.getElementById('btn-simpan-kategori');
+    var hapus = document.getElementById('btn-hapus-kategori');
+    if (!input || !select) return;
+    var form = input.form;
+    var pending = false;
+
+    function sinkron() {
+        hapus.hidden = !select.value;
+        input.setCustomValidity(input.value.trim() ? 'Tambahkan kategori baru atau kosongkan input.' : '');
+    }
+    function tampilError(pesan) { errorBox.textContent = pesan; errorBox.hidden = false; }
+    input.addEventListener('input', function () { errorBox.hidden = true; sinkron(); });
+    select.addEventListener('change', sinkron);
+    form.addEventListener('submit', function (event) {
+        if (pending) {
+            event.preventDefault();
+            tampilError('Tunggu proses kategori selesai sebelum menyimpan menu.');
+        }
+    });
+    tambah.addEventListener('click', function () {
+        var nama = input.value.trim();
+        if (!nama) { tampilError('Nama kategori wajib diisi.'); input.focus(); return; }
+        var data = new FormData();
+        data.append('nama_kategori', nama);
+        pending = true;
+        tambah.disabled = true;
+        hapus.disabled = true;
+        tambah.textContent = 'Menyimpan...';
+        errorBox.hidden = true;
+        fetch('kategori_tambah.php', { method: 'POST', body: data })
+            .then(function (res) { return res.json().catch(function () { return null; }); })
+            .then(function (hasil) {
+                if (!hasil) { tampilError('Gagal menyimpan. Coba muat ulang halaman dan login kembali.'); return; }
+                if (!hasil.ok) { tampilError(hasil.error || 'Kategori belum berhasil disimpan.'); return; }
+                var opsi = document.createElement('option');
+                opsi.value = String(hasil.id);
+                opsi.textContent = hasil.nama;
+                select.appendChild(opsi);
+                if (input.value.trim() === nama) { input.value = ''; select.value = opsi.value; }
+                sinkron();
+            })
+            .catch(function () { tampilError('Koneksi bermasalah. Coba lagi.'); })
+            .then(function () { pending = false; tambah.disabled = false; hapus.disabled = false; tambah.textContent = '+ Kategori'; });
+    });
+    hapus.addEventListener('click', function () {
+        sinkron();
+        var id = select.value;
+        var nama = select.options[select.selectedIndex].text;
+        if (!id || !confirm('Hapus kategori "' + nama + '" secara permanen?\n\nMenu yang memakai kategori ini tidak ikut terhapus, tapi menjadi tanpa kategori. Tindakan ini tidak bisa dibatalkan.')) return;
+        var data = new FormData();
+        data.append('id_kategori', id);
+        pending = true;
+        tambah.disabled = true;
+        hapus.disabled = true;
+        fetch('kategori_hapus.php', { method: 'POST', body: data })
+            .then(function (res) { return res.json().catch(function () { return null; }); })
+            .then(function (hasil) {
+                if (!hasil) { tampilError('Gagal menghapus. Muat ulang halaman dan login kembali.'); return; }
+                if (!hasil.ok) { tampilError(hasil.error || 'Kategori belum berhasil dihapus.'); return; }
+                var opsi = Array.prototype.find.call(select.options, function (item) { return item.value === id; });
+                if (opsi) opsi.remove();
+                sinkron();
+            })
+            .catch(function () { tampilError('Koneksi bermasalah. Coba lagi.'); })
+            .then(function () { pending = false; tambah.disabled = false; hapus.disabled = false; });
+    });
+    sinkron();
+})();
+</script>
 
 <script>
 // pratinjau gambar yang dipilih + cek ukuran/format sebelum dikirim
@@ -167,42 +253,6 @@ require __DIR__ . '/includes/header.php';
     });
 })();
 </script>
-<script>
-// tombol ✕: hapus permanen kategori yang sedang dipilih di dropdown
-(function () {
-    var select = document.getElementById('kategori-select');
-    var btn    = document.getElementById('btn-hapus-kategori');
-    if (!select || !btn) return;
 
-    function atur() { btn.hidden = (select.value === ''); }   // tombol hanya muncul kalau ada kategori terpilih
-    select.addEventListener('change', atur);
-    atur();
-
-    btn.addEventListener('click', function () {
-        var id = select.value;
-        if (id === '') return;
-        var nama = select.options[select.selectedIndex].text;
-        if (!confirm('Hapus kategori "' + nama + '" secara permanen?\n\n' +
-                     'Menu yang memakai kategori ini tidak ikut terhapus, tapi menjadi tanpa kategori. ' +
-                     'Tindakan ini tidak bisa dibatalkan.')) return;
-
-        var data = new FormData();
-        data.append('id_kategori', id);
-        btn.disabled = true;
-
-        fetch('kategori_hapus.php', { method: 'POST', body: data })
-            .then(function (res) { return res.json().catch(function () { return null; }); })
-            .then(function (hasil) {
-                if (!hasil) { alert('Gagal menghapus. Muat ulang halaman dan login kembali.'); return; }
-                if (!hasil.ok) { alert(hasil.error || 'Kategori belum berhasil dihapus.'); return; }
-                select.remove(select.selectedIndex);
-                select.value = '';   // kembali ke "Tanpa kategori"
-                atur();
-            })
-            .catch(function () { alert('Koneksi bermasalah. Coba lagi.'); })
-            .then(function () { btn.disabled = false; });
-    });
-})();
-</script>
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
